@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramadan Planner 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 10px;
+        }
+
+        .tab-active {
+            background-color: #047857;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-animate {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .dark {
+            background-color: #0a0f0d;
+            color: #f1f5f9;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-24" id="body">
+
+    <!-- Header -->
+    <header class="bg-emerald-900 text-white pt-8 pb-44 px-6 rounded-b-[3rem] shadow-xl relative overflow-hidden transition-all duration-500" id="header">
+        <div class="max-w-4xl mx-auto flex justify-between items-start mb-6 relative z-10">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black tracking-tight leading-none mb-1">Дневник Поста</h1>
+                <span class="text-xs font-bold text-emerald-100 opacity-80" id="header-subtitle">Рамадан 2026 • День 1</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleTheme()" class="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-xl rounded-2xl transition-all border border-white/10">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button onclick="resetData()" class="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-xl rounded-2xl transition-all border border-white/10">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Day Selector -->
+        <div class="max-w-md mx-auto relative z-10 bg-white/10 backdrop-blur-3xl p-3 rounded-[3rem] border border-white/10 flex items-center justify-between shadow-xl">
+            <button onclick="changeDay(-1)" class="w-12 h-12 md:w-16 md:h-16 flex items-center justify-center bg-white/5 hover:bg-white/20 rounded-2xl transition-all">
+                <i class="fas fa-chevron-left text-xl"></i>
+            </button>
+            <div class="text-center py-1">
+                <div class="mb-2 px-3 py-1 bg-white/5 rounded-full inline-block border border-white/5">
+                    <span class="text-[11px] font-black uppercase tracking-widest text-emerald-100" id="current-today">Сегодня: ...</span>
+                </div>
+                <div id="selected-day-display" class="text-6xl md:text-7xl font-black text-yellow-400 tracking-tighter leading-none">1</div>
+                
+                <div class="mt-4 pt-4 border-t border-white/10">
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 mb-1">Начало Рамадана</span>
+                        <div class="bg-emerald-500/20 px-4 py-1.5 rounded-full border border-emerald-500/30">
+                            <span class="text-xs font-black text-emerald-200">18 ФЕВРАЛЯ 2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="changeDay(1)" class="w-12 h-12 md:w-16 md:h-16 flex items-center justify-center bg-white/5 hover:bg-white/20 rounded-2xl transition-all">
+                <i class="fas fa-chevron-right text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="max-w-md mx-auto flex backdrop-blur-2xl p-2 rounded-[2.5rem] shadow-lg border bg-white/80 border-white/50 sticky top-4 z-30 -mt-8 transition-all" id="main-nav">
+        <button onclick="setTab('daily')" id="tab-daily" class="flex-1 flex flex-col items-center py-3 rounded-[2rem] transition-all tab-active">
+            <i class="fas fa-th-large text-lg"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest">План</span>
+        </button>
+        <button onclick="setTab('quran')" id="tab-quran" class="flex-1 flex flex-col items-center py-3 rounded-[2rem] transition-all text-slate-400">
+            <i class="fas fa-book-open text-lg"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest">Коран</span>
+        </button>
+        <button onclick="setTab('meals')" id="tab-meals" class="flex-1 flex flex-col items-center py-3 rounded-[2rem] transition-all text-slate-400">
+            <i class="fas fa-utensils text-lg"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest">Кухня</span>
+        </button>
+        <button onclick="setTab('notes')" id="tab-notes" class="flex-1 flex flex-col items-center py-3 rounded-[2rem] transition-all text-slate-400">
+            <i class="fas fa-star text-lg"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest">Итоги</span>
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="px-5 max-w-4xl mx-auto mt-8 space-y-8" id="content-area">
+        <!-- Content will be injected here via JavaScript -->
+    </main>
+
+    <!-- Recipe Modal -->
+    <div id="recipe-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-[3rem] shadow-2xl p-8 max-h-[90vh] overflow-y-auto custom-scrollbar modal-animate" id="recipe-modal-container">
+            <div class="flex justify-between items-center mb-8">
+                <div class="flex items-center gap-4">
+                    <i class="fas fa-hat-chef text-emerald-500 text-3xl" id="modal-icon"></i>
+                    <h3 class="text-2xl font-black" id="recipe-modal-title">Рецепты дня</h3>
+                </div>
+                <button onclick="closeModal('recipe-modal')" class="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="recipe-content">
+                <!-- Recipe Categories or Single Recipe Detail will be here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & STATE ---
+        const RAMADAN_START_DATE = new Date('2026-02-18');
+        let currentDay = 1;
+        let currentTab = 'daily';
+        let isDarkMode = false;
+
+        // Expanded Recipe Database
+        const recipeDatabase = {
+            suhoor: [
+                { name: 'Овсянка с финиками и миндалем', ing: 'Овсяные хлопья (50г), молоко (200мл), 3 финика, миндаль, корица.', prep: 'Сварите овсянку. Добавьте нарезанные финики и дробленый миндаль. Корица поможет дольше сохранять чувство сытости.' },
+                { name: 'Шакшука (Яичница с томатами)', ing: '2 яйца, 1 томат, пол-луковицы, специи (кумин, паприка), зелень.', prep: 'Обжарьте овощи до мягкости. Сделайте углубления, разбейте туда яйца. Томите под крышкой 5 минут.' },
+                { name: 'Творог с медом и бананом', ing: 'Творог 5-9% (200г), 1 банан, 1 ст.л. меда, семена чиа.', prep: 'Смешайте творог с нарезанным бананом и медом. Семена добавят полезных жиров.' },
+                { name: 'Тосты с авокадо и яйцом', ing: 'Цельнозерновой хлеб, авокадо, яйцо пашот, соль, перец.', prep: 'Разомните авокадо на тосте, сверху выложите яйцо. Сложные углеводы дадут долгую энергию.' },
+                { name: 'Гречка с молоком', ing: 'Гречневая крупа (100г), молоко, немного сливочного масла.', prep: 'Отварите гречку, залейте теплым молоком. Традиционный сытный завтрак.' },
+                { name: 'Сырники в духовке', ing: 'Творог (300г), 1 яйцо, 2 ст.л. рисовой муки, ванилин.', prep: 'Сформируйте сырники и запекайте 20 мин при 180°C. Легче для желудка, чем жареные.' }
+            ],
+            iftar: [
+                { name: 'Чечевичный суп (Мерджимек)', ing: 'Красная чечевица (1 стакан), 1 луковица, морковь, томатная паста, лимон.', prep: 'Обжарьте овощи, добавьте чечевицу и воду. Варите 20 мин, взбейте блендером. Подавайте с лимоном.' },
+                { name: 'Плов с говядиной', ing: 'Говядина (300г), рис (200г), морковь, лук, чеснок, зира.', prep: 'Обжарьте мясо с овощами, засыпьте рис, залейте водой. Готовьте на медленном огне до выкипания воды.' },
+                { name: 'Запеченная курица с картофелем', ing: 'Куриное филе, картофель, розмарин, оливковое масло.', prep: 'Нарежьте все дольками, посолите и запекайте в рукаве 45 минут. Сохраняет сочность.' },
+                { name: 'Рыба на пару с рисом', ing: 'Белая рыба (треска или дорадо), рис басмати, лимон, брокколи.', prep: 'Рыбу готовьте на пару 15 минут. Рис отварите отдельно. Легкий ужин для комфортного сна.' },
+                { name: 'Шурпа (Мясной суп)', ing: 'Баранина или говядина, картофель, болгарский перец, много зелени.', prep: 'Варите мясо на медленном огне 1.5 часа для прозрачного бульона, затем добавьте овощи.' },
+                { name: 'Паста с томатами и базиликом', ing: 'Паста твердых сортов, томаты в соку, чеснок, базилик, пармезан.', prep: 'Потушите томаты с чесноком, смешайте с отварной пастой. Итальянская классика.' }
+            ],
+            drinks: [
+                { name: 'Набиз (вода с финиками)', ing: '1 стакан воды, 3-5 фиников (без косточек).', prep: 'Замочите финики в воде с вечера. К сухуру получится целебный напиток, восстанавливающий силы.' },
+                { name: 'Мятный чай с лимоном', ing: 'Зеленый чай, свежая мята, лимон, капля меда.', prep: 'Заварите и дайте настояться. Отлично утоляет жажду после долгого дня.' },
+                { name: 'Компот из сухофруктов', ing: 'Курага, изюм, чернослив, яблоки.', prep: 'Варите 15 минут без сахара. Натуральная сладость и витамины.' }
+            ]
+        };
+
+        const defaultData = Array.from({ length: 30 }, (_, i) => ({
+            day: i + 1,
+            prayers: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false, taraweeh: false },
+            quran: { surah: '', completed: false },
+            meals: { suhoor: '', iftar: '' },
+            deeds: [
+                { id: 1, text: 'Дать садака', done: false },
+                { id: 2, text: 'Дуа за родителей', done: false }
+            ],
+            notes: ''
+        }));
+
+        let ramadanData = JSON.parse(localStorage.getItem('ramadan_data_html_2026_v3')) || defaultData;
+
+        // --- CORE FUNCTIONS ---
+        function saveData() {
+            localStorage.setItem('ramadan_data_html_2026_v3', JSON.stringify(ramadanData));
+        }
+
+        function updateUI() {
+            document.getElementById('selected-day-display').innerText = currentDay;
+            document.getElementById('header-subtitle').innerText = `Рамадан 2026 • День ${currentDay}`;
+            document.getElementById('current-today').innerText = `Сегодня: ${new Date().toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'})}`;
+            renderContent();
+        }
+
+        function changeDay(delta) {
+            const next = currentDay + delta;
+            if (next >= 1 && next <= 30) {
+                currentDay = next;
+                updateUI();
+            }
+        }
+
+        function setTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`tab-${tabId}`).classList.add('tab-active');
+            document.getElementById(`tab-${tabId}`).classList.remove('text-slate-400');
+            renderContent();
+        }
+
+        function togglePrayer(prayer) {
+            ramadanData[currentDay-1].prayers[prayer] = !ramadanData[currentDay-1].prayers[prayer];
+            saveData();
+            renderContent();
+        }
+
+        function toggleDeed(id) {
+            const deed = ramadanData[currentDay-1].deeds.find(d => d.id === id);
+            if (deed) deed.done = !deed.done;
+            saveData();
+            renderContent();
+        }
+
+        function updateField(field, subfield, value) {
+            if (subfield) {
+                ramadanData[currentDay-1][field][subfield] = value;
+            } else {
+                ramadanData[currentDay-1][field] = value;
+            }
+            saveData();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            const body = document.getElementById('body');
+            const nav = document.getElementById('main-nav');
+            const header = document.getElementById('header');
+            const icon = document.getElementById('theme-icon');
+
+            if (isDarkMode) {
+                body.classList.add('dark');
+                nav.classList.add('bg-slate-900/80', 'border-white/10');
+                nav.classList.remove('bg-white/80', 'border-white/50');
+                header.classList.add('bg-slate-950');
+                header.classList.remove('bg-emerald-900');
+                icon.className = 'fas fa-sun';
+            } else {
+                body.classList.remove('dark');
+                nav.classList.remove('bg-slate-900/80', 'border-white/10');
+                nav.classList.add('bg-white/80', 'border-white/50');
+                header.classList.remove('bg-slate-950');
+                header.classList.add('bg-emerald-900');
+                icon.className = 'fas fa-moon';
+            }
+        }
+
+        function resetData() {
+            if(confirm("Очистить все данные?")) {
+                ramadanData = JSON.parse(JSON.stringify(defaultData));
+                saveData();
+                updateUI();
+            }
+        }
+
+        // --- RECIPE MODAL LOGIC ---
+        function showRecipes() {
+            const modal = document.getElementById('recipe-modal');
+            renderRecipeCategories();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderRecipeCategories() {
+            const content = document.getElementById('recipe-content');
+            document.getElementById('recipe-modal-title').innerText = `Меню: День ${currentDay}`;
+            document.getElementById('modal-icon').className = 'fas fa-hat-chef text-emerald-500 text-3xl';
+
+            const getDailyItems = (list) => {
+                const startIdx = (currentDay - 1) % (list.length - 2);
+                return list.slice(startIdx, startIdx + 3);
+            };
+
+            const categories = [
+                { title: 'Сухур (Энергия)', items: getDailyItems(recipeDatabase.suhoor), icon: 'fa-sun text-orange-400' },
+                { title: 'Ифтар (Легкость)', items: getDailyItems(recipeDatabase.iftar), icon: 'fa-moon text-indigo-400' },
+                { title: 'Напитки', items: getDailyItems(recipeDatabase.drinks), icon: 'fa-coffee text-emerald-400' }
+            ];
+
+            content.innerHTML = `<div class="grid md:grid-cols-3 gap-6">
+                ${categories.map(cat => `
+                    <div class="p-6 rounded-[2rem] border ${isDarkMode ? 'bg-slate-800 border-white/5' : 'bg-slate-50 border-slate-200'}">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fas ${cat.icon}"></i>
+                            <h4 class="font-black text-[10px] uppercase tracking-wider">${cat.title}</h4>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            ${cat.items.map(item => `
+                                <button onclick='showRecipeDetail(${JSON.stringify(item).replace(/'/g, "&apos;")})' class="text-left text-sm font-bold leading-tight hover:text-emerald-500 transition-colors flex items-start gap-2 group">
+                                    <div class="w-1.5 h-1.5 min-w-[6px] rounded-full mt-1.5 bg-emerald-500 opacity-40 group-hover:opacity-100"></div>
+                                    <span>${item.name}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <p class="mt-8 text-[11px] font-bold opacity-50 text-center italic">Нажмите на блюдо, чтобы увидеть подробный рецепт. Список идей меняется каждый день!</p>`;
+        }
+
+        function showRecipeDetail(recipe) {
+            const content = document.getElementById('recipe-content');
+            document.getElementById('recipe-modal-title').innerText = 'Детали рецепта';
+            
+            content.innerHTML = `
+                <div class="animate-in slide-in-from-right-4">
+                    <button onclick="renderRecipeCategories()" class="mb-4 text-emerald-500 font-bold flex items-center gap-2">
+                        <i class="fas fa-chevron-left"></i> Назад к списку
+                    </button>
+                    <h4 class="text-2xl font-black mb-6 text-emerald-600 leading-tight">${recipe.name}</h4>
+                    <div class="space-y-6">
+                        <div class="p-6 rounded-3xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-50'}">
+                            <h5 class="font-black text-xs uppercase tracking-widest text-slate-400 mb-2">Ингредиенты:</h5>
+                            <p class="font-bold leading-relaxed">${recipe.ing}</p>
+                        </div>
+                        <div class="p-6 rounded-3xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-50'}">
+                            <h5 class="font-black text-xs uppercase tracking-widest text-slate-400 mb-2">Приготовление:</h5>
+                            <p class="font-bold leading-relaxed opacity-80">${recipe.prep}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        // --- RENDERER ---
+        function renderContent() {
+            const area = document.getElementById('content-area');
+            const data = ramadanData[currentDay-1];
+            area.innerHTML = '';
+
+            if (currentTab === 'daily') {
+                area.innerHTML = `
+                    <div class="grid md:grid-cols-2 gap-6 animate-in slide-in-from-bottom-4 duration-300">
+                        <section class="p-6 md:p-8 rounded-[3rem] border ${isDarkMode ? 'bg-slate-900 border-white/5' : 'bg-white border-slate-100'}">
+                            <h3 class="text-xl font-black mb-6 flex items-center gap-3"><i class="fas fa-clock text-emerald-600"></i> Намазы</h3>
+                            <div class="grid grid-cols-3 gap-3">
+                                ${Object.keys(data.prayers).map(p => `
+                                    <button onclick="togglePrayer('${p}')" class="p-4 rounded-[2rem] border-2 transition-all flex flex-col items-center gap-2 ${data.prayers[p] ? 'bg-emerald-500/10 border-emerald-500' : 'bg-transparent border-transparent'}">
+                                        <span class="text-[8px] font-black uppercase text-slate-400">${p}</span>
+                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center border ${data.prayers[p] ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                                            ${data.prayers[p] ? '<i class="fas fa-check text-xs"></i>' : ''}
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </section>
+                        <section class="p-6 md:p-8 rounded-[3rem] border ${isDarkMode ? 'bg-slate-900 border-white/5' : 'bg-white border-slate-100'}">
+                            <h3 class="text-xl font-black mb-4 flex items-center gap-3"><i class="fas fa-heart text-rose-500"></i> Дела дня</h3>
+                            <div class="space-y-3">
+                                ${data.deeds.map(d => `
+                                    <div onclick="toggleDeed(${d.id})" class="flex items-center gap-4 p-4 rounded-2xl cursor-pointer ${d.done ? 'opacity-50' : (isDarkMode ? 'bg-slate-800' : 'bg-slate-50')}">
+                                        <div class="w-6 h-6 rounded-lg flex items-center justify-center border-2 ${d.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">
+                                            ${d.done ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                                        </div>
+                                        <span class="text-sm font-bold ${d.done ? 'line-through' : ''}">${d.text}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </section>
+                    </div>
+                `;
+            } else if (currentTab === 'quran') {
+                area.innerHTML = `
+                    <div class="max-w-xl mx-auto p-10 rounded-[3rem] border ${isDarkMode ? 'bg-slate-900 border-white/5' : 'bg-white border-slate-100'} animate-in fade-in">
+                        <h3 class="text-2xl font-black mb-8 text-center text-emerald-600"><i class="fas fa-book-open mr-2"></i> Чтение</h3>
+                        <input type="text" oninput="updateField('quran', 'surah', this.value)" value="${data.quran.surah}" placeholder="Сура и аяты..." class="w-full p-6 rounded-3xl outline-none font-bold text-lg text-center ${isDarkMode ? 'bg-slate-800' : 'bg-slate-50'} mb-6">
+                        <button onclick="updateField('quran', 'completed', ${!data.quran.completed}); renderContent();" class="w-full py-6 rounded-3xl font-black tracking-widest transition-all ${data.quran.completed ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'}">
+                            ${data.quran.completed ? 'ВЫПОЛНЕНО ✔' : 'ОТМЕТИТЬ'}
+                        </button>
+                    </div>
+                `;
+            } else if (currentTab === 'meals') {
+                area.innerHTML = `
+                    <div class="space-y-6 animate-in slide-in-from-right-4">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="p-8 rounded-[3rem] border ${isDarkMode ? 'bg-slate-900 border-white/5' : 'bg-white border-slate-100'}">
+                                <h3 class="text-xl font-black mb-4 text-orange-400"><i class="fas fa-sun mr-2"></i> Сухур</h3>
+                                <textarea oninput="updateField('meals', 'suhoor', this.value)" class="w-full rounded-2xl p-4 outline-none h-40 text-sm font-bold resize-none ${isDarkMode ? 'bg-slate-800 text-white' : 'bg-slate-50'}" placeholder="Ваши записи о сухуре...">${data.meals.suhoor}</textarea>
+                            </div>
+                            <div class="p-8 rounded-[3rem] border ${isDarkMode ? 'bg-slate-900 border-white/5' : 'bg-white border-slate-100'}">
+                                <h3 class="text-xl font-black mb-4 text-indigo-400"><i class="fas fa-moon mr-2"></i> Ифтар</h3>
+                                <textarea oninput="updateField('meals', 'iftar', this.value)" class="w-full rounded-2xl p-4 outline-none h-40 text-sm font-bold resize-none ${isDarkMode ? 'bg-slate-800 text-white' : 'bg-slate-50'}" placeholder="Ваши записи об ифтаре...">${data.meals.iftar}</textarea>
+                            </div>
+                        </div>
+                        <button onclick="showRecipes()" class="w-full max-w-md mx-auto block p-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-[2rem] font-black uppercase tracking-widest shadow-xl transition-all active:scale-95">
+                            <i class="fas fa-hat-chef mr-2"></i> Рецепты на ${currentDay}-й день
+                        </button>
+                    </div>
+                `;
+            } else if (currentTab === 'notes') {
+                area.innerHTML = `
+                    <div class="p-10 rounded-[3rem] border ${isDarkMode ? 'bg-slate-900 border-white/5' : 'bg-white border-slate-100'} animate-in zoom-in">
+                        <h3 class="text-2xl font-black mb-6 text-yellow-500"><i class="fas fa-star mr-2"></i> Мысли дня</h3>
+                        <textarea oninput="updateField('notes', null, this.value)" class="w-full rounded-3xl p-8 outline-none h-60 text-lg font-bold resize-none ${isDarkMode ? 'bg-slate-800 text-white' : 'bg-slate-50'}" placeholder="Запишите ваши размышления...">${data.notes}</textarea>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>
